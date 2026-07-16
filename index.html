@@ -892,4 +892,20 @@ function copyPrompt(btn){
 /* ===== init ===== */
 (function(){
   slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  document.getElementById('total').text
+  document.getElementById('total').textContent = slides.length;
+  var dots = document.getElementById('dots');
+  slides.forEach(function(s,i){
+    if(s.hasAttribute('data-help')) helpIndex = i;
+    var d = document.createElement('span');
+    d.onclick = function(){ show(i); };
+    dots.appendChild(d);
+  });
+  try{ var l = localStorage.getItem('lang'); if(l==='ko'||l==='si'||l==='en') setLang(l); }catch(e){}
+  var start = 0;
+  try{ var s = parseInt(localStorage.getItem('slide')); if(!isNaN(s)&&s>=0&&s<slides.length) start = s; }catch(e){}
+  slides[start].classList.add('active'); cur = start;
+  show(start, true);
+})();
+</script>
+</body>
+</html>
