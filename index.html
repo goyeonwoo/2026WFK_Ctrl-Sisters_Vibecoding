@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding Class — මගේම වෙබ් අඩවියක් / 나만의 웹사이트 / My Own Website</title>
+<style>
+  :root{
+    --purple:#7c3aed; --purple-dark:#5b21b6; --bg:#f3f0ff; --ink:#1e1b2e;
+    --card:#ffffff; --line:#e6e2f5; --green:#059669; --amber:#b45309;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Noto Sans Sinhala','Iskoola Pota','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7; font-size:17px;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  body.si .ko, body.si .en{display:none !important;}
+  body.ko .si, body.ko .en{display:none !important;}
+  body.en .si, body.en .ko{display:none !important;}
+  /* ===== top bar ===== */
+  .topbar{
+    flex:0 0 auto; background:#fff; border-bottom:2px solid var(--line);
+    padding:8px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .brand{font-weight:700; color:var(--purple-dark); font-size:15px; white-space:nowrap;}
+  .counter{font-weight:700; color:var(--purple-dark); font-size:15px;}
+  .lang-btns{display:flex; gap:6px;}
+  .lang-btns button, .help-btn{
+    font-family:inherit; font-size:14px; font-weight:700; padding:6px 12px;
+    border-radius:999px; border:2px solid var(--purple); background:#fff; color:var(--purple); cursor:pointer;
+  }
+  .lang-btns button.active{background:var(--purple); color:#fff;}
+  .help-btn{border-color:#f59e0b; color:#b45309;}
+  /* ===== stage ===== */
+  .stage{flex:1 1 auto; position:relative; overflow:hidden;}
+  .slide{display:none; position:absolute; inset:0; overflow-y:auto; padding:22px 16px 30px;}
+  .slide.active{display:block;}
+  .slide.anim-r{animation:fromRight .28s ease;}
+  .slide.anim-l{animation:fromLeft .28s ease;}
+  @keyframes fromRight{from{transform:translateX(40px); opacity:0;} to{transform:none; opacity:1;}}
+  @keyframes fromLeft{from{transform:translateX(-40px); opacity:0;} to{transform:none; opacity:1;}}
+  .card{
+    max-width:880px; margin:0 auto; background:var(--card);
+    border:1px solid var(--line); border-radius:20px; padding:30px 30px 34px;
+    box-shadow:0 4px 20px rgba(124,58,237,.08);
+  }
+  .card.hero{
+    background:linear-gradient(135deg,#7c3aed,#db2777); color:#fff; border:none;
+    text-align:center; padding:60px 30px;
+  }
+  .card.hero h1{font-size:34px; line-height:1.35; margin-bottom:16px;}
+  .card.hero p{font-size:19px; opacity:.95; max-width:640px; margin:0 auto;}
+  h2{font-size:24px; color:var(--purple-dark); margin-bottom:16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  h3{font-size:19px; margin:16px 0 8px;}
+  ol.steps{padding-left:0; list-style:none; counter-reset:step;}
+  ol.steps>li{
+    counter-increment:step; position:relative; padding:10px 12px 10px 52px;
+    border-bottom:1px dashed var(--line); font-size:17.5px;
+  }
+  ol.steps>li:last-child{border-bottom:none;}
+  ol.steps>li::before{
+    content:counter(step); position:absolute; left:6px; top:12px;
+    width:32px; height:32px; border-radius:50%; background:var(--purple); color:#fff;
+    font-weight:700; display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .kbd{background:#ede9fe; border:1px solid #c4b5fd; border-radius:6px; padding:1px 8px;
+    font-weight:700; color:var(--purple-dark); white-space:nowrap;}
+  .prompt{background:#1e1b2e; color:#e9e4ff; border-radius:12px; padding:16px; margin:14px 0; position:relative;}
+  .prompt pre{white-space:pre-wrap; word-break:break-word;
+    font-family:Consolas,Menlo,monospace; font-size:16px; line-height:1.65; padding-top:34px;}
+  .prompt .hl{color:#fbbf24; font-weight:700;}
+  .copy-btn{position:absolute; top:10px; right:10px; font-family:inherit;
+    background:var(--purple); color:#fff; border:none; border-radius:8px;
+    padding:6px 16px; font-size:15px; font-weight:700; cursor:pointer;}
+  .copy-btn.done{background:var(--green);}
+  .note{background:#fffbeb; border-left:5px solid #f59e0b; border-radius:0 10px 10px 0;
+    padding:12px 14px; margin:12px 0; font-size:16.5px;}
+  .tip{background:#ecfdf5; border-left:5px solid #10b981;}
+  .warn{background:#fef2f2; border-left:5px solid #ef4444;}
+  table{width:100%; border-collapse:collapse; font-size:16.5px;}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top;}
+  th{background:#f3f0ff; color:var(--purple-dark);}
+  td.t{white-space:nowrap; font-weight:700; color:var(--purple-dark);}
+  details{border:1px solid var(--line); border-radius:12px; margin-bottom:10px; background:#fff;}
+  summary{cursor:pointer; padding:12px 16px; font-weight:700; font-size:17px; list-style:none;}
+  summary::before{content:"❓ ";}
+  details[open] summary{border-bottom:1px dashed var(--line); color:var(--purple-dark);}
+  details .body{padding:12px 16px;}
+  .check{display:flex; align-items:flex-start; gap:12px; padding:9px 6px; border-bottom:1px dashed var(--line); font-size:17.5px;}
+  .check:last-child{border-bottom:none;}
+  .check input{width:22px; height:22px; margin-top:4px; accent-color:var(--purple); flex-shrink:0;}
+  .muted{color:#6b7280; font-size:15px;}
+  .big-emoji{font-size:56px; text-align:center; margin-bottom:10px;}
+  .mini{display:flex; gap:12px; flex-wrap:wrap; margin:14px 0;}
+  .mini>div{flex:1 1 200px; background:#f6f4ff; border:1px solid var(--line); border-radius:14px; padding:14px 16px;}
+  .mini .mi{font-size:32px; margin-bottom:6px;}
+  .mini b{color:var(--purple-dark);}
+  .story{border-left:5px solid var(--purple); background:#f6f4ff; border-radius:0 10px 10px 0; padding:12px 14px; margin:12px 0; font-size:16.5px;}
+  /* ===== bottom bar ===== */
+  .botbar{
+    flex:0 0 auto; background:#fff; border-top:2px solid var(--line);
+    padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  .nav-btn{
+    font-family:inherit; font-size:18px; font-weight:700; cursor:pointer;
+    padding:10px 26px; border-radius:12px; border:none; background:var(--purple); color:#fff;
+    min-width:130px;
+  }
+  .nav-btn:disabled{background:#d7d0ee; cursor:default;}
+  .dots{display:flex; gap:6px; flex-wrap:wrap; justify-content:center;}
+  .dots span{width:11px; height:11px; border-radius:50%; background:#d7d0ee; cursor:pointer; display:inline-block;}
+  .dots span.on{background:var(--purple); transform:scale(1.25);}
+  .progress{position:absolute; top:0; left:0; height:4px; background:linear-gradient(90deg,#7c3aed,#db2777); z-index:5; transition:width .3s;}
+  @media (max-width:600px){
+    body{font-size:16px;}
+    .card{padding:20px 16px 24px;}
+    .card.hero h1{font-size:25px;}
+    .nav-btn{min-width:90px; padding:10px 14px; font-size:16px;}
+    .dots{display:none;}
+    .brand{display:none;}
+  }
+</style>
+</head>
+<body class="si">
+
+<div class="topbar">
+  <div class="brand">✨ Vibe Coding</div>
+  <div class="counter"><span id="cur">1</span> / <span id="total">?</span></div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button class="help-btn" onclick="goHelp()">🔧 <span class="si">උදව්</span><span class="ko">도움</span><span class="en">Help</span></button>
+    <div class="lang-btns">
+      <button id="btn-si" class="active" onclick="setLang('si')">සිංහල</button>
+      <button id="btn-ko" onclick="setLang('ko')">한국어</button>
+      <button id="btn-en" onclick="setLang('en')">English</button>
+    </div>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+<div class="progress" id="progress"></div>
+
+<!-- ============ SLIDE 1: TITLE ============ -->
+<div class="slide">
+  <div class="card hero">
+    <div class="big-emoji">🚀</div>
+    <h1>
+      <span class="si">මගේම වෙබ් අඩවියක් හදමු!</span>
+      <span class="ko">나만의 웹사이트 만들기!</span>
+      <span class="en">Let's Build My Own Website!</span>
+    </h1>
+    <p>
+      <span class="si">අද අපි AI එකට වචනවලින් කියලා, coding නොදැන අපේම වෙබ් අඩවියක් හදනවා.
+      මේ slides පිළිවෙළට අනුගමනය කළොත් ඕනෑම කෙනෙකුට හදන්න පුළුවන්. 💪</span>
+      <span class="ko">오늘 우리는 AI에게 말로 설명해서, 코딩 지식 없이 나만의 자기소개 웹사이트를 만듭니다.
+      슬라이드 순서대로 따라 하면 누구나 완성할 수 있어요. 💪</span>
+      <span class="en">Today we'll talk to an AI and build our own website — no coding knowledge needed.
+      Follow these slides step by step and anyone can finish. 💪</span>
+    </p>
+    <p style="margin-top:26px; font-size:16px; opacity:.85;">
+      <span class="si">▶ බොත්තමෙන් හෝ keyboard → යතුරෙන් ඊළඟ පිටුවට යන්න</span>
+      <span class="ko">▶ 버튼이나 키보드 → 키로 다음 장으로 넘어가세요</span>
+      <span class="en">Use the ▶ button or the → key to go to the next slide</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2: RULES ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>📌 <span class="si">වැදගත් නීති 4ක්</span><span class="ko">중요 규칙 4가지</span><span class="en">4 Important Rules</span></h2>
+    <ol class="steps">
+      <li>
+        <span class="si"><b>අන්තර්ජාලය හෙමින්!</b> Loading වෙනවා නම් ඉවසන්න. Refresh නැවත නැවත ඔබන්න <b>එපා</b>.</span>
+        <span class="ko"><b>인터넷이 느립니다!</b> 로딩 중이면 기다리세요. 새로고침을 여러 번 누르지 <b>마세요</b>.</span>
+        <span class="en"><b>The internet is slow!</b> If something is loading, wait. Do <b>NOT</b> press refresh again and again.</span>
+      </li>
+      <li>
+        <span class="si">ප්‍රශ්නයක් ආවොත් උඩ ඇති <b>🔧 උදව්</b> බොත්තම ඔබලා විසඳුම බලන්න.</span>
+        <span class="ko">막히면 위의 <b>🔧 도움</b> 버튼을 눌러 해결 방법을 보세요.</span>
+        <span class="en">If you get stuck, press the <b>🔧 Help</b> button at the top first.</span>
+      </li>
+      <li>
+        <span class="si">ඒත් හරි ගියේ නැත්නම් <b>අත ඔසවන්න</b>. ✋</span>
+        <span class="ko">그래도 안 되면 <b>손을 들어주세요</b>. ✋</span>
+        <span class="en">If it still doesn't work, <b>raise your hand</b>. ✋</span>
+      </li>
+      <li>
+        <span class="si">කළු පැහැති කොටුවේ ඇති prompt එක <span class="kbd">Copy</span> බොත්තමෙන් පිටපත් කරන්න.
+        <span style="color:var(--amber); font-weight:700;">[කහ පාට]</span> කොටස <b>විතරක්</b> ඔබේ තොරතුරුවලට වෙනස් කරන්න.</span>
+        <span class="ko">검은 상자의 프롬프트는 <span class="kbd">Copy</span> 버튼으로 복사하세요.
+        <span style="color:var(--amber); font-weight:700;">[노란색]</span> 부분<b>만</b> 자기 내용으로 바꾸면 됩니다.</span>
+        <span class="en">Copy the prompt in the black box with the <span class="kbd">Copy</span> button.
+        Change <b>only</b> the <span style="color:var(--amber); font-weight:700;">[yellow]</span> parts to your own details.</span>
+      </li>
+    </ol>
+    <div class="note warn">
+      <span class="si">🚨 <b>ඉතා වැදගත්!</b> නොමිලේ පාවිච්චි කරන්න පුළුවන් ප්‍රමාණයක් (credits) විතරයි තියෙන්නේ.
+      ඒ නිසා <b>අපි දෙන prompts පිළිවෙළට</b> කරන්න. අන්තිම මෙහෙයුමේ (මෙහෙයුම 5) <b>1ක් විතරක්</b> තෝරන්න —
+      ඊට වඩා කළොත් නොමිලේ ප්‍රමාණය ඉවර වෙනවා!</span>
+      <span class="ko">🚨 <b>매우 중요!</b> 무료로 쓸 수 있는 양(크레딧)이 정해져 있어요.
+      그러니 <b>알려주는 프롬프트를 순서대로</b> 하세요. 마지막 미션(미션 5)에서는 <b>딱 1개만</b> 골라요 —
+      그 이상 하면 무료 사용량이 끝납니다!</span>
+      <span class="en">🚨 <b>Very important!</b> You only have a limited amount of free credits.
+      So follow <b>our prompts in order</b>. In the last mission (Mission 5), choose <b>only ONE</b> —
+      if you do more, your free credits will run out!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4: DEFINITION & ORIGIN ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>📖 <span class="si">Vibe Coding — නිර්වචනය සහ ආරම්භය</span>
+        <span class="ko">바이브 코딩 — 정의와 기원</span>
+        <span class="en">Vibe Coding — Definition &amp; Origin</span></h2>
+    <div class="story">
+      <span class="si">📌 <b>නිර්වචනය:</b> Vibe coding කියන්නේ — හදන්න ඕන දේ
+      <b>අපි එදිනෙදා කතා කරන භාෂාවෙන්</b> (natural language) විස්තර කළාම,
+      <b>LLM</b> (Large Language Model) කියන AI එක ඒ විස්තරය කියවලා,
+      ඇත්තටම වැඩ කරන code එකක් හදලා දෙන <b>මෘදුකාංග හදන ක්‍රමයක්</b>.</span>
+      <span class="ko">📌 <b>정의:</b> 바이브 코딩(vibe coding)이란 — 만들고 싶은 것을
+      <b>우리가 평소에 쓰는 말</b>(자연어)로 설명하면, <b>LLM</b>(대규모 언어 모델)이라는
+      AI가 그 설명을 읽고 실제로 작동하는 코드로 바꿔 주는 <b>소프트웨어 개발 방식</b>입니다.</span>
+      <span class="en">📌 <b>Definition:</b> Vibe coding is a way of building software where you
+      describe what you want in <b>the words we use every day</b> (natural language),
+      and an AI called an <b>LLM</b> (Large Language Model) reads your description
+      and turns it into working code.</span>
+    </div>
+    <div class="story">
+      <span class="si">🎓 <b>ආරම්භය:</b> මේ නම 2025 පෙබරවාරියේදී පරිගණක විද්‍යාඥ
+      <b>Andrej Karpathy</b> (OpenAI එක හදපු කණ්ඩායමේ කෙනෙක්, Tesla වල AI ප්‍රධානියා වෙලා හිටපු)
+      දැම්මා. ඔහුගේ අදහස සරලයි: <i>"code එකේ පොඩි පොඩි විස්තර AI එකට භාර දෙන්න —
+      අපි 'මොකක්ද හදන්නේ' කියන එකට අවධානය දෙමු."</i></span>
+      <span class="ko">🎓 <b>기원:</b> 이 이름은 2025년 2월, 컴퓨터과학자
+      <b>Andrej Karpathy</b>(OpenAI를 함께 만든 사람이자 Tesla의 AI 책임자였던 사람)가
+      처음 붙였습니다. 그의 생각은 간단해요: <i>"코드의 자잘한 부분은 AI에게 맡기고,
+      우리는 '무엇을 만들 것인가'에 집중하자."</i></span>
+      <span class="en">🎓 <b>Origin:</b> The name was coined in February 2025 by computer scientist
+      <b>Andrej Karpathy</b> (a member of the team that founded OpenAI, and former head of AI at Tesla).
+      His idea was simple: <i>"Let the AI handle the small details of the code —
+      we focus on WHAT we want to build."</i></span>
+    </div>
+    <div class="story">
+      <span class="si">🏆 <b>කොච්චර වේගයෙන් පැතිරුණාද කිව්වොත්:</b> ඒ අවුරුද්දෙම Collins ශබ්දකෝෂය
+      "vibe coding" පදය <b>2025 වසරේ වචනය</b> ලෙස තෝරාගත්තා. අලුත් තාක්ෂණික වචනයක්
+      මෙච්චර ඉක්මනට හැමෝම පාවිච්චි කරන වචනයක් වීම හරිම දුර්ලභයි.</span>
+      <span class="ko">🏆 <b>얼마나 빨리 퍼졌냐면:</b> 같은 해 Collins 사전이 "vibe coding"을
+      <b>2025년 올해의 단어</b>로 뽑았습니다. 새로 생긴 기술 단어가 이렇게 빨리
+      모두가 쓰는 말이 되는 건 아주 드문 일이에요.</span>
+      <span class="en">🏆 <b>How fast did it spread?</b> That same year, the Collins Dictionary
+      picked "vibe coding" as its <b>Word of the Year 2025</b>. It's very rare for a new
+      tech word to become an everyday word this quickly.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5: HISTORY OF PROGRAMMING ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🧬 <span class="si">ඇයි මේක බිහි වුණේ? — Programming වල පරිණාමය</span>
+        <span class="ko">왜 등장했을까? — 프로그래밍의 진화</span>
+        <span class="en">Why did it appear? — The evolution of programming</span></h2>
+    <p>
+      <span class="si">Programming වල ඉතිහාසය කියන්නේ <b>"පරිගණකයේ භාෂාවෙන් මිනිසාගේ භාෂාවට"</b>
+      ළං වෙමින් ආපු ගමනක්:</span>
+      <span class="ko">프로그래밍의 역사는 <b>"컴퓨터의 언어에서 인간의 언어로"</b>
+      가까워져 온 여정입니다:</span>
+      <span class="en">The history of programming is a journey from
+      <b>"the computer's language" toward "human language"</b>:</span>
+    </p>
+    <ol class="steps">
+      <li>
+        <span class="si"><b>යන්ත්‍ර භාෂාව (1940s~)</b> — 0 සහ 1 විතරක් පාවිච්චි කරලා පරිගණකයට
+        කෙළින්ම නියෝග දුන්නා. <span class="kbd">10110000 01100001</span> 😵</span>
+        <span class="ko"><b>기계어 (1940년대~)</b> — 0과 1만으로 컴퓨터에 직접 명령했습니다.
+        <span class="kbd">10110000 01100001</span> 😵</span>
+        <span class="en"><b>Machine code (1940s~)</b> — People commanded computers directly
+        using only 0s and 1s. <span class="kbd">10110000 01100001</span> 😵</span>
+      </li>
+      <li>
+        <span class="si"><b>ඉහළ මට්ටමේ භාෂා (1950s~)</b> — Python, C වගේ මිනිසාට කියවන්න පහසු
+        භාෂා ආවා. Compiler එකක් ඒවා යන්ත්‍ර භාෂාවට පරිවර්තනය කරනවා.
+        <span class="kbd">print("Hello")</span></span>
+        <span class="ko"><b>고급 프로그래밍 언어 (1950년대~)</b> — Python, C처럼 사람이 읽기 쉬운
+        언어가 등장했고, 컴파일러가 이를 기계어로 번역합니다.
+        <span class="kbd">print("Hello")</span></span>
+        <span class="en"><b>High-level languages (1950s~)</b> — Languages humans can read,
+        like Python and C, appeared. A compiler translates them into machine code.
+        <span class="kbd">print("Hello")</span></span>
+      </li>
+      <li>
+        <span class="si"><b>ස්වාභාවික භාෂාව (දැන්)</b> — "මගේ නම තියෙන ලස්සන පිටුවක් හදන්න"
+        කියලා කිව්වම AI එක code එක ලියනවා. 🗣️→💻</span>
+        <span class="ko"><b>자연어 (지금)</b> — "내 이름이 들어간 예쁜 페이지를 만들어줘"라고
+        말하면 AI가 코드를 씁니다. 🗣️→💻</span>
+        <span class="en"><b>Natural language (now)</b> — Say "make a nice page with my name on it"
+        and the AI writes the code. 🗣️→💻</span>
+      </li>
+    </ol>
+    <div class="note tip">
+      <span class="si">🔑 හැම පියවරකදීම programming <b>වඩාත් සරල</b> වුණා — තාක්ෂණික විස්තර
+      හංගලා, අදහසට අවධානය දෙන දිශාවට. Vibe coding කියන්නේ මේ ගමනේ <b>අලුත්ම අදියර</b>.
+      ප්‍රතිඵලය: <b>අදහසක් තියෙන ඕනෑම කෙනෙකුට</b> දැන් මෘදුකාංග හදන්න පුළුවන්.</span>
+      <span class="ko">🔑 매 단계마다 프로그래밍은 기술적인 세부 사항을 감추고 아이디어에 집중하는
+      방향으로 <b>점점 쉬워져</b> 왔습니다. 바이브 코딩은 이 여정의 <b>가장 최신 단계</b>입니다.
+      그 결과 — <b>아이디어가 있는 사람이라면 누구나</b> 소프트웨어를 만들 수 있게 됐어요.</span>
+      <span class="en">🔑 At every step, programming <b>got simpler</b> — hiding technical details
+      so people can focus on ideas. Vibe coding is the <b>newest stage</b> of this journey.
+      The result: <b>anyone with an idea</b> can now build software.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6: WHAT CAN YOU MAKE + LIMITS ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🎨 <span class="si">මොනවා හදන්න පුළුවන්ද? — සහ සීමා</span>
+        <span class="ko">무엇을 만들 수 있나? — 그리고 한계</span>
+        <span class="en">What can you make? — and the limits</span></h2>
+    <div class="mini">
+      <div>
+        <div class="mi">🌐</div>
+        <b><span class="si">වෙබ් අඩවි &amp; web apps</span><span class="ko">웹사이트 &amp; 웹 앱</span><span class="en">Websites &amp; web apps</span></b><br>
+        <span class="si">Portfolio, ඉස්කෝල පිටු, prototype apps</span>
+        <span class="ko">포트폴리오, 학교 페이지, 프로토타입 앱</span>
+        <span class="en">Portfolios, school pages, prototype apps</span>
+      </div>
+      <div>
+        <div class="mi">🎮</div>
+        <b><span class="si">Games</span><span class="ko">게임</span><span class="en">Games</span></b><br>
+        <span class="si">Quiz, snake, memory — browser එකේ ක්‍රියාත්මක වන games</span>
+        <span class="ko">퀴즈, 뱀 게임, 카드 게임 — 브라우저에서 돌아가는 게임</span>
+        <span class="en">Quiz, snake, memory — games that run in the browser</span>
+      </div>
+      <div>
+        <div class="mi">📊</div>
+        <b><span class="si">Charts &amp; මෙවලම්</span><span class="ko">차트 &amp; 도구</span><span class="en">Charts &amp; tools</span></b><br>
+        <span class="si">Charts, calculator, time table, to-do list</span>
+        <span class="ko">차트, 계산기, 시간표, 할 일 목록</span>
+        <span class="en">Charts, calculators, timetables, to-do lists</span>
+      </div>
+      <div>
+        <div class="mi">🤖</div>
+        <b><span class="si">Apps</span><span class="ko">앱</span><span class="en">Apps</span></b><br>
+        <span class="si">චැට් apps, කාලගුණ apps, දත්ත සකසන scripts</span>
+        <span class="ko">채팅 앱, 날씨 앱, 데이터 처리 스크립트</span>
+        <span class="en">Chat apps, weather apps, data scripts</span>
+      </div>
+    </div>
+    <div class="note warn">
+      <span class="si">⚖️ <b>සීමාවක් තියෙනවා:</b> AI ලියන code එකේ වැරදි (bugs) හෝ ආරක්ෂක
+      දුර්වලතා තියෙන්න පුළුවන්. ඒ නිසා ප්‍රතිඵලය <b>පරීක්ෂා කිරීම</b> අත්‍යවශ්‍යයි.
+      විද්‍යාඥයෙක් experiment එකක ප්‍රතිඵල පරීක්ෂා කරනවා වගේ —
+      අදත් අපි හැම prompt එකකින්ම පස්සේ ප්‍රතිඵලය බලනවා.</span>
+      <span class="ko">⚖️ <b>한계도 있습니다:</b> AI가 쓴 코드에는 오류(버그)나 보안상 약한 부분이
+      있을 수 있어요. 그래서 결과를 <b>확인하는 과정</b>이 꼭 필요합니다.
+      과학자가 실험 결과를 검토하듯 — 오늘 우리도 프롬프트를 보낼 때마다 결과를 확인합니다.</span>
+      <span class="en">⚖️ <b>There are limits:</b> AI-written code can contain bugs or security
+      weaknesses. That's why <b>checking the result</b> is essential.
+      Just like a scientist checks the results of an experiment —
+      today we'll check the result after every prompt too.</span>
+    </div>
+    <div class="note">
+      <span class="si">🚀 අද අපේ practical: <b>අපේම self-introduction වෙබ් අඩවියක්</b> හදලා,
+      ලෝකයේ ඕනෑම කෙනෙකුට බලන්න පුළුවන් <b>URL එකක්</b> ලබාගන්නවා.</span>
+      <span class="ko">🚀 오늘의 실습: <b>나만의 자기소개 웹사이트</b>를 만들어,
+      전 세계 누구나 접속할 수 있는 <b>URL</b>을 얻습니다.</span>
+      <span class="en">🚀 Today's practice: build <b>your own self-introduction website</b>
+      and get a <b>URL</b> anyone in the world can visit.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7: METHOD - ITERATIVE CYCLE ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🔬 <span class="si">ක්‍රමය — නැවත නැවත කරන චක්‍රයක්</span>
+        <span class="ko">방법 — 반복하는 사이클</span>
+        <span class="en">The method — a repeating cycle</span></h2>
+    <p>
+      <span class="si">Vibe coding වලදී අපි කරන්නේ, professional software engineers පාවිච්චි කරන
+      <b>iterative development</b> (නැවත නැවත දියුණු කිරීම) ක්‍රමයමයි:</span>
+      <span class="ko">바이브 코딩에서 우리가 하는 일은, 전문 소프트웨어 엔지니어들이 쓰는
+      <b>반복적 개발(iterative development)</b>과 같은 구조입니다:</span>
+      <span class="en">What we do in vibe coding has the same structure professional software
+      engineers use, called <b>iterative development</b>:</span>
+    </p>
+    <ol class="steps">
+      <li><span class="si"><b>ඕන දේ විස්තර කරනවා</b> — prompt එකකින් AI එකට කියනවා 💬</span>
+          <span class="ko"><b>원하는 것을 설명한다</b> — 프롬프트로 AI에게 말한다 💬</span>
+          <span class="en"><b>Describe what you want</b> — tell the AI with a prompt 💬</span></li>
+      <li><span class="si"><b>ප්‍රතිඵලය බලනවා</b> — හැදුණ දේ අදහසට ගැළපෙනවද කියලා බලනවා 👀</span>
+          <span class="ko"><b>결과를 확인한다</b> — 만들어진 것이 의도와 맞는지 본다 👀</span>
+          <span class="en"><b>Check the result</b> — does it match what you meant? 👀</span></li>
+      <li><span class="si"><b>Feedback දෙනවා</b> — වෙනස් කරන්න ඕන දේ ආයෙත් කියනවා. චක්‍රය නැවත! 🔁</span>
+          <span class="ko"><b>피드백을 준다</b> — 고칠 점을 다시 말한다. 사이클 반복! 🔁</span>
+          <span class="en"><b>Give feedback</b> — say what to change. Repeat the cycle! 🔁</span></li>
+    </ol>
+    <div class="note tip">
+      <span class="si">🎯 <b>නිශ්චිත වෙන්න:</b> Prompt එක නිශ්චිත වෙන තරමට ප්‍රතිඵලය
+      අදහසට ළං වෙනවා. "ලස්සන කරන්න" කියනවට වඩා — "මාතෘකාවට නිල් gradient පාටක් දාන්න"
+      කියන එක හොඳයි. අද අපි <b>Lovable</b> කියන AI web-building platform එකෙන්
+      මේ චක්‍රය නැවත නැවත කරලා වෙබ් අඩවියක් හදනවා!</span>
+      <span class="ko">🎯 <b>구체적으로 말하기:</b> 프롬프트가 구체적일수록 결과가 의도에 가까워집니다.
+      "예쁘게 해줘"보다 — "제목에 파란색 그라데이션을 넣어줘"가 좋은 프롬프트예요.
+      오늘은 <b>Lovable</b>이라는 AI 웹 제작 플랫폼으로 이 사이클을 반복하며
+      웹사이트를 만들어 봅니다!</span>
+      <span class="en">🎯 <b>Be specific:</b> the more specific your prompt, the closer the result
+      is to what you meant. "Give the title a blue gradient" is better than "make it pretty."
+      Today we'll repeat this cycle on <b>Lovable</b>, an AI web-building platform!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8: LOGIN ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🔑 <span class="si">පියවර 1 — Lovable එකට log in වෙමු</span>
+        <span class="ko">1단계 — Lovable 로그인</span>
+        <span class="en">Step 1 — Log in to Lovable</span></h2>
+    <ol class="steps">
+      <li>
+        <span class="si">Chrome browser එක අරින්න. 🌐</span>
+        <span class="ko">크롬(Chrome) 브라우저를 여세요. 🌐</span>
+        <span class="en">Open the Chrome browser. 🌐</span>
+      </li>
+      <li>
+        <span class="si">උඩ ඇති ලිපින තීරුවේ (address bar) <span class="kbd">lovable.dev</span> ලියලා <span class="kbd">Enter</span> ඔබන්න.</span>
+        <span class="ko">위쪽 주소창에 <span class="kbd">lovable.dev</span>를 입력하고 <span class="kbd">Enter</span>를 누르세요.</span>
+        <span class="en">Type <span class="kbd">lovable.dev</span> in the address bar at the top and press <span class="kbd">Enter</span>.</span>
+      </li>
+      <li>
+        <span class="si">පිටුව load වෙනකම් ඉන්න. (හෙමින් වෙන්න පුළුවන් — ඉවසන්න!) පිටුවේ <span class="kbd">Sign in</span> බොත්තම click කරන්න.</span>
+        <span class="ko">페이지가 열릴 때까지 기다리세요. (느릴 수 있어요 — 참고 기다리기!) 페이지에서 <span class="kbd">Sign in</span> 버튼을 클릭하세요.</span>
+        <span class="en">Wait for the page to load. (It can be slow — be patient!) Click the <span class="kbd">Sign in</span> button.</span>
+      </li>
+      <li>
+        <span class="si"><span class="kbd">Continue with Google</span> click කරලා, Google ගිණුම (account) තෝරන්න.</span>
+        <span class="ko"><span class="kbd">Continue with Google</span>을 클릭하고 구글 계정을 선택하세요.</span>
+        <span class="en">Click <span class="kbd">Continue with Google</span> and choose your Google account.</span>
+      </li>
+      <li>
+        <span class="si">Log in වුණාට පස්සේ, පිටුවේ මැද <b>ලොකු chat box එකක්</b> පේනවා. එය පෙනුනොත් ඔබ සූදානම්! ✅</span>
+        <span class="ko">로그인이 되면 페이지 가운데에 <b>큰 채팅 입력창</b>이 보입니다. 이게 보이면 준비 완료! ✅</span>
+        <span class="en">After logging in, you'll see a <b>big chat box</b> in the middle of the page. If you can see it, you're ready! ✅</span>
+      </li>
+    </ol>
+    <div class="note warn">
+      <span class="si">⚠️ Google ගිණුමක් නැත්නම්, හෝ log in වෙන්නේ නැත්නම් — <b>අත ඔසවන්න</b>. ✋</span>
+      <span class="ko">⚠️ 구글 계정이 없거나 로그인이 안 되면 — <b>손을 들어주세요</b>. ✋</span>
+      <span class="en">⚠️ No Google account, or can't log in? — <b>Raise your hand</b>. ✋</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9: FIRST PROMPT ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>✨ <span class="si">පියවර 2 — පළමු prompt එක!</span>
+        <span class="ko">2단계 — 첫 번째 프롬프트!</span>
+        <span class="en">Step 2 — Your first prompt!</span></h2>
+    <p>
+      <span class="si">පහළ කොටුවේ <span class="kbd">Copy</span> ඔබලා, Lovable chat box එකට paste කරන්න
+      (<span class="kbd">Ctrl + V</span>). <span style="color:var(--amber); font-weight:700;">[කහ පාට]</span> කොටස් ඔබේ තොරතුරුවලට වෙනස් කරලා <span class="kbd">Enter</span> ඔබන්න.</span>
+      <span class="ko">아래 상자의 <span class="kbd">Copy</span>를 누르고, Lovable 채팅창에 붙여넣으세요
+      (<span class="kbd">Ctrl + V</span>). <span style="color:var(--amber); font-weight:700;">[노란색]</span> 부분을 자기 내용으로 바꾼 뒤 <span class="kbd">Enter</span>를 누르세요.</span>
+      <span class="en">Press <span class="kbd">Copy</span> on the box below and paste it into the Lovable chat box
+      (<span class="kbd">Ctrl + V</span>). Change the <span style="color:var(--amber); font-weight:700;">[yellow]</span> parts to your own details, then press <span class="kbd">Enter</span>.</span>
+    </p>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Create a personal introduction website for a student.
+My name is <span class="hl">[YOUR NAME]</span>. I am from Sri Lanka.
+Make a clean, colorful, modern design with a big welcome
+section that says "Hello, I am <span class="hl">[YOUR NAME]</span>!" with a nice emoji.
+Add three sections: "About Me", "My Hobbies", and "My Dream".
+Fill them with simple placeholder text for now.
+Make it mobile friendly.</pre>
+    </div>
+    <div class="note">
+      <span class="si">⏳ Enter ඔබලා <b>විනාඩි 3ක් විතර</b> ඉන්න. AI එක code ලියනවා. <b>ඒ අතරේ කිසිම බොත්තමක් ඔබන්න එපා!</b></span>
+      <span class="ko">⏳ Enter를 누르고 <b>3분 정도</b> 기다리세요. AI가 코드를 쓰는 중입니다. <b>그동안 아무 버튼도 누르지 마세요!</b></span>
+      <span class="en">⏳ After pressing Enter, wait <b>about 3 minutes</b>. The AI is writing code. <b>Don't press any buttons while you wait!</b></span>
+    </div>
+    <div class="note tip">
+      <span class="si">✅ දකුණු පැත්තේ "Hello, I am ..." කියලා පේනවා නම් — සාර්ථකයි! 🎉</span>
+      <span class="ko">✅ 오른쪽에 "Hello, I am ..."이 보이면 성공! 🎉</span>
+      <span class="en">✅ If you can see "Hello, I am ..." on the right — success! 🎉</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10: MISSION 1 ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🎯 <span class="si">මෙහෙයුම 1 — "About Me" පුරවමු</span>
+        <span class="ko">미션 1 — "About Me" 채우기</span>
+        <span class="en">Mission 1 — Fill in "About Me"</span></h2>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>In the "About Me" section, write this about me:
+I am <span class="hl">[AGE]</span> years old. I live in <span class="hl">[CITY]</span>, Sri Lanka.
+I study at <span class="hl">[SCHOOL NAME]</span>.
+I really like <span class="hl">[SOMETHING YOU LIKE]</span>.
+Keep the same design.</pre>
+    </div>
+    <div class="note">
+      <span class="si">⏳ හැම prompt එකකින්ම පස්සේ <b>විනාඩි 3ක් විතර ඉන්න</b> මතක තියාගන්න!</span>
+      <span class="ko">⏳ 프롬프트를 보낼 때마다 <b>3분 정도 기다리는 것</b> 잊지 마세요!</span>
+      <span class="en">⏳ Remember to <b>wait about 3 minutes</b> after every prompt!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 11: MISSION 2 ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🎯 <span class="si">මෙහෙයුම 2 — Hobby කාඩ්පත්</span>
+        <span class="ko">미션 2 — 취미 카드</span>
+        <span class="en">Mission 2 — Hobby cards</span></h2>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>In the "My Hobbies" section, show my hobbies as 3 colorful
+cards with big emoji icons:
+1. <span class="hl">[HOBBY 1, e.g. cricket]</span>
+2. <span class="hl">[HOBBY 2, e.g. drawing]</span>
+3. <span class="hl">[HOBBY 3, e.g. music]</span></pre>
+    </div>
+    <div class="note tip">
+      <span class="si">💡 කාඩ්පත් 3කට වඩා ඕන නම් — prompt එකේ ඉතිරි hobby ටිකත් එකතු කරන්න!</span>
+      <span class="ko">💡 카드가 3개보다 더 필요하면 — 프롬프트에 취미를 더 추가하면 됩니다!</span>
+      <span class="en">💡 Want more than 3 cards? Just add more hobbies to the prompt!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 12: MISSION 3 ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🎯 <span class="si">මෙහෙයුම 3 — පාට වෙනස් කරමු</span>
+        <span class="ko">미션 3 — 색깔 바꾸기</span>
+        <span class="en">Mission 3 — Change the colors</span></h2>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Change the color theme of the whole website to
+<span class="hl">[COLOR, e.g. ocean blue / sunset orange / mint green]</span> tones.
+Give the welcome section a beautiful gradient background.</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 13: MISSION 4 ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🎯 <span class="si">මෙහෙයුම 4 — මගේ හීනය</span>
+        <span class="ko">미션 4 — 나의 꿈</span>
+        <span class="en">Mission 4 — My Dream</span></h2>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>In the "My Dream" section, write that my dream is to
+become <span class="hl">[YOUR DREAM, e.g. a doctor / a cricketer / a teacher]</span>.
+Add one sentence about why I want this.
+Add a nice inspiring quote about dreams at the bottom.</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 14: MISSION 5 (CHOOSE ONE) ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🎯 <span class="si">මෙහෙයුම 5 — අන්තිම මෙහෙයුම! එකක් විතරක් තෝරන්න</span>
+        <span class="ko">미션 5 — 마지막 미션! 딱 1개만 골라요</span>
+        <span class="en">Mission 5 — The final mission! Choose just ONE</span></h2>
+    <div class="note warn">
+      <span class="si">🚨 <b>වැදගත්!</b> නොමිලේ credits සීමිතයි. <b>ඉතුරු වෙලා තියෙන credits කීයක්ද කියලා
+      හොඳින් බලාගෙන</b>, මේවායින් <b>1ක් විතරක්</b> කරන්න!</span>
+      <span class="ko">🚨 <b>중요!</b> 무료 크레딧은 정해져 있어요. <b>남은 무료 크레딧이 몇 개인지
+      유심히 보면서</b>, 아래에서 <b>딱 1개만</b> 하세요!</span>
+      <span class="en">🚨 <b>Important!</b> Free credits are limited. <b>Keep an eye on how many
+      credits you have left</b>, and do <b>only ONE</b> of these!</span>
+    </div>
+    <p>
+      <span class="si">කැමතිම එක තෝරන්න:</span>
+      <span class="ko">가장 마음에 드는 것을 고르세요:</span>
+      <span class="en">Pick your favourite:</span>
+    </p>
+    <h3>🎉 <span class="si">Emoji වැස්සක්!</span><span class="ko">이모지 폭죽!</span><span class="en">Emoji confetti!</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a fun surprise: when someone clicks my name in the
+welcome section, show a rain of emoji confetti
+(<span class="hl">[YOUR FAVOURITE EMOJIS, e.g. 🎉⭐🐘]</span>) falling down the screen.</pre>
+    </div>
+    <h3>🍕 <span class="si">මම කැමතිම දේවල්</span><span class="ko">내가 좋아하는 것들</span><span class="en">My favourite things</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a "My Favourites" section with my favourite food
+<span class="hl">[FOOD]</span>, favourite movie <span class="hl">[MOVIE]</span>, and favourite
+song <span class="hl">[SONG]</span>, shown as fun cards.</pre>
+    </div>
+    <h3>✨ <span class="si">විනෝද animation එකක්</span><span class="ko">재미있는 애니메이션</span><span class="en">A fun animation</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a fun <span class="hl">[ANIMATION, e.g. bounce / spin / rainbow glow]</span> animation
+to <span class="hl">[WHERE, e.g. my name / the hobby cards / the title]</span>.</pre>
+    </div>
+    <h3>🔊 <span class="si">සද්දයක් එකතු කරමු</span><span class="ko">소리 추가하기</span><span class="en">Add a sound</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a fun sound effect when I click
+<span class="hl">[SOMETHING, e.g. my name / the hobby cards]</span>.</pre>
+    </div>
+    <h3>🌌 <span class="si">චලනය වන background එකක්</span><span class="ko">움직이는 배경</span><span class="en">A moving background</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Make the welcome section background a slowly moving
+gradient with floating <span class="hl">[THINGS, e.g. stars / bubbles / balloons]</span>.</pre>
+    </div>
+    <h3>🖱️ <span class="si">Mouse cursor රටාවක්</span><span class="ko">마우스 커서 효과</span><span class="en">Mouse cursor effect</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a sparkling emoji trail that follows the mouse
+cursor around the page.</pre>
+    </div>
+    <h3>🌙 <span class="si">Dark mode</span><span class="ko">다크 모드</span><span class="en">Dark mode</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a dark mode button at the top right corner
+that switches the website between light and dark colors.</pre>
+    </div>
+    <h3>🌐 <span class="si">භාෂා මාරු බොත්තමක්</span><span class="ko">언어 전환 버튼</span><span class="en">A language switch button</span></h3>
+    <div class="prompt">
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+      <pre>Add a language switch button so visitors can see my
+website in both English and Sinhala.</pre>
+    </div>
+    <div class="note tip">
+      <span class="si">🎨 <b>නැත්නම් — ඔයාට ඕන විදිහට පිටුව වෙනස් කරලා බලන්න!</b>
+      ඕන දෙයක් සරල ඉංග්‍රීසියෙන් chat එකට ලියන්න. (credits ඉතුරු ද කියලා බලාගෙන!)</span>
+      <span class="ko">🎨 <b>아니면 — 너가 하고 싶은 대로 페이지를 바꿔봐!</b>
+      원하는 것을 간단한 영어로 채팅에 쓰면 됩니다. (크레딧이 남아 있는지 확인하면서!)</span>
+      <span class="en">🎨 <b>Or — change the page however YOU want!</b>
+      Write anything in simple English in the chat. (Keep an eye on your remaining credits!)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 15: PUBLISH ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>🌍 <span class="si">පියවර 3 — Publish කරලා බෙදාගමු!</span>
+        <span class="ko">3단계 — 발행하고 공유하기!</span>
+        <span class="en">Step 3 — Publish and share!</span></h2>
+    <ol class="steps">
+      <li>
+        <span class="si">උඩ දකුණු කෙළවරේ ඇති <span class="kbd">Publish</span> බොත්තම click කරන්න.</span>
+        <span class="ko">오른쪽 위의 <span class="kbd">Publish</span> 버튼을 클릭하세요.</span>
+        <span class="en">Click the <span class="kbd">Publish</span> button at the top right.</span>
+      </li>
+      <li>
+        <span class="si">එන කවුළුවේ ආයෙත් <span class="kbd">Publish</span> / <span class="kbd">Update</span> click කරලා ටිකක් ඉන්න.</span>
+        <span class="ko">뜨는 창에서 다시 <span class="kbd">Publish</span> / <span class="kbd">Update</span>를 클릭하고 잠시 기다리세요.</span>
+        <span class="en">In the window that appears, click <span class="kbd">Publish</span> / <span class="kbd">Update</span> again and wait a moment.</span>
+      </li>
+      <li>
+        <span class="si">ඔබට <b>වෙබ් ලිපිනයක් (URL)</b> ලැබෙනවා — ඒක copy කරගන්න. 📋</span>
+        <span class="ko"><b>웹 주소(URL)</b>가 생깁니다 — 복사하세요. 📋</span>
+        <span class="en">You'll get a <b>web address (URL)</b> — copy it. 📋</span>
+      </li>
+      <li>
+        <span class="si">ඒ ලිපිනය යාළුවෙක්ගේ computer එකේ හෝ phone එකේ අරින්න — ඔබේ වෙබ් අඩවිය ලෝකෙටම පේනවා! 🎉</span>
+        <span class="ko">그 주소를 친구 컴퓨터나 휴대폰에서 열어보세요 — 여러분의 웹사이트가 전 세계에 공개된 거예요! 🎉</span>
+        <span class="en">Open it on a friend's computer or phone — your website is now live for the whole world! 🎉</span>
+      </li>
+      <li>
+        <span class="si">Padlet එක අරින්න:
+        <a href="https://padlet.com/ctrlplussisters/Day5_Vibecoding" target="_blank" style="color:var(--purple); font-weight:700;">padlet.com/ctrlplussisters/Day5_Vibecoding</a><br>
+        <span class="kbd">+</span> බොත්තම ඔබලා, <b>ඔබේ නම</b> සහ <b>වෙබ් ලිපිනය (URL)</b> දාලා post කරන්න. 📌</span>
+        <span class="ko">패들릿을 여세요:
+        <a href="https://padlet.com/ctrlplussisters/Day5_Vibecoding" target="_blank" style="color:var(--purple); font-weight:700;">padlet.com/ctrlplussisters/Day5_Vibecoding</a><br>
+        <span class="kbd">+</span> 버튼을 누르고, <b>자기 이름</b>과 <b>웹 주소(URL)</b>를 붙여넣어 올리세요. 📌</span>
+        <span class="en">Open the Padlet:
+        <a href="https://padlet.com/ctrlplussisters/Day5_Vibecoding" target="_blank" style="color:var(--purple); font-weight:700;">padlet.com/ctrlplussisters/Day5_Vibecoding</a><br>
+        Press the <span class="kbd">+</span> button, add <b>your name</b> and <b>your URL</b>, and post it. 📌</span>
+      </li>
+      <li>
+        <span class="si">Padlet එකේ තියෙන <b>යාළුවන්ගේ links</b> අරලා ඒ අයගේ වෙබ් අඩවි බලන්න —
+        ඊට පස්සේ <b>අනිවාර්යයෙන්ම comment එකක් දාන්න!</b> හොඳ දේවල් කියන්න. 💬</span>
+        <span class="ko">패들릿에 올라온 <b>친구들의 링크</b>를 열어 웹사이트를 구경하고 —
+        <b>서로의 웹사이트에 꼭 코멘트를 남기세요!</b> 칭찬 한마디씩. 💬</span>
+        <span class="en">Open <b>your friends' links</b> on the Padlet and look at their websites —
+        then <b>make sure you leave a comment</b> on each other's websites! Say something nice. 💬</span>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============ SLIDE 16: TROUBLESHOOTING (HELP) ============ -->
+<div class="slide" data-help>
+  <div class="card">
+    <h2>🔧 <span class="si">ප්‍රශ්න විසඳීම</span><span class="ko">문제 해결</span><span class="en">Troubleshooting</span></h2>
+    <details>
+      <summary><span class="si">පිටුව load වෙන්නේ නෑ / සුදු පිටුවක් විතරයි</span><span class="ko">페이지가 안 열려요 / 하얀 화면만 나와요</span><span class="en">The page won't load / I only see a white screen</span></summary>
+      <div class="body">
+        <span class="si">තත්පර 30ක් ඉන්න. ඊට පස්සේ <b>එක වරක් විතරක්</b> refresh (F5) කරන්න. ආයෙත් ඒ වගේම නම් අත ඔසවන්න.</span>
+        <span class="ko">30초 기다린 후 <b>딱 한 번만</b> 새로고침(F5) 하세요. 그래도 똑같으면 손을 드세요.</span>
+        <span class="en">Wait 30 seconds. Then refresh (F5) <b>only once</b>. If it's still the same, raise your hand.</span>
+      </div>
+    </details>
+    <details>
+      <summary><span class="si">AI එක නතර වුණා වගේ / ගොඩක් වෙලා යනවා</span><span class="ko">AI가 멈춘 것 같아요 / 너무 오래 걸려요</span><span class="en">The AI seems stuck / it's taking too long</span></summary>
+      <div class="body">
+        <span class="si">බොහෝ විට AI එක තාම වැඩ කරනවා. <b>විනාඩි 2–3ක්</b> ඉන්න. Chat එකේ "Working..." වගේ දෙයක් පේනවා නම් හදනවා කියන එකයි.</span>
+        <span class="ko">대부분 AI가 아직 작업 중입니다. <b>2~3분</b> 기다리세요. 채팅에 "Working..." 같은 표시가 있으면 만들고 있는 중이에요.</span>
+        <span class="en">Usually the AI is still working. Wait <b>2–3 minutes</b>. If you see something like "Working..." in the chat, it's still building.</span>
+      </div>
+    </details>
+    <details>
+      <summary><span class="si">රතු පාට error එකක් ආවා</span><span class="ko">빨간색 에러가 나왔어요</span><span class="en">A red error appeared</span></summary>
+      <div class="body">
+        <span class="si">බය වෙන්න එපා! Error එක ළඟ <span class="kbd">Try to fix</span> බොත්තමක් තියෙනවා නම් ඒක click කරන්න.
+        නැත්නම් chat එකට <b>"Please fix the error"</b> ලියලා Enter ඔබන්න.</span>
+        <span class="ko">당황하지 마세요! 에러 옆에 <span class="kbd">Try to fix</span> 버튼이 있으면 클릭하세요.
+        없으면 채팅에 <b>"Please fix the error"</b>라고 쓰고 Enter를 누르세요.</span>
+        <span class="en">Don't panic! If there's a <span class="kbd">Try to fix</span> button next to the error, click it.
+        If not, type <b>"Please fix the error"</b> in the chat and press Enter.</span>
+      </div>
+    </details>
+    <details>
+      <summary><span class="si">මම හිතුවට වඩා වෙනස් දෙයක් හැදුණා</span><span class="ko">생각한 것과 다르게 만들어졌어요</span><span class="en">It made something different from what I meant</span></summary>
+      <div class="body">
+        <span class="si">Chat එකට <b>"Undo the last change"</b> ලියන්න — කලින් තිබුණ විදිහට ආපහු එනවා.
+        ඊට පස්සේ ඕන දේ තව පැහැදිලිව කියන්න.</span>
+        <span class="ko">채팅에 <b>"Undo the last change"</b>라고 쓰세요 — 이전 상태로 돌아갑니다.
+        그다음에 원하는 것을 더 자세히 설명해 보세요.</span>
+        <span class="en">Type <b>"Undo the last change"</b> in the chat — it goes back to how it was.
+        Then explain what you want more clearly.</span>
+      </div>
+    </details>
+    <details>
+      <summary><span class="si">"Credit" ඉවරයි කියලා message එකක් ආවා</span><span class="ko">"Credit"이 다 됐다는 메시지가 나와요</span><span class="en">A message says my credits are finished</span></summary>
+      <div class="body">
+        <span class="si">නොමිලේ භාවිත කරන ප්‍රමාණය ඉවරයි. <b>අත ඔසවන්න</b> — ගුරුතුමා/ගුරුතුමිය උදව් කරයි. ✋</span>
+        <span class="ko">무료 사용량이 끝난 것입니다. <b>손을 들어주세요</b> — 선생님이 도와드립니다. ✋</span>
+        <span class="en">Your free credits are used up. <b>Raise your hand</b> — your teacher will help. ✋</span>
+      </div>
+    </details>
+    <details>
+      <summary><span class="si">අන්තර්ජාලය සම්පූර්ණයෙන්ම නැති වුණා</span><span class="ko">인터넷이 완전히 끊겼어요</span><span class="en">The internet is completely gone</span></summary>
+      <div class="body">
+        <span class="si">බය වෙන්න එපා — ඔබේ වැඩ Lovable එකේ save වෙලා තියෙනවා. අන්තර්ජාලය ආපහු ආවම දිගටම කරන්න පුළුවන්. අත ඔසවන්න. ✋</span>
+        <span class="ko">걱정 마세요 — 작업은 Lovable에 저장되어 있습니다. 인터넷이 돌아오면 이어서 할 수 있어요. 손을 들어주세요. ✋</span>
+        <span class="en">Don't worry — your work is saved in Lovable. You can continue when the internet comes back. Raise your hand. ✋</span>
+      </div>
+    </details>
+    <div class="note" style="margin-top:16px;">
+      <span class="si">↩️ ආපහු යන්න උඩ ඇති <b>🔧 උදව්</b> බොත්තම ආයෙත් ඔබන්න.</span>
+      <span class="ko">↩️ 돌아가려면 위의 <b>🔧 도움</b> 버튼을 다시 누르세요.</span>
+      <span class="en">↩️ To go back, press the <b>🔧 Help</b> button at the top again.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 17: CHECKLIST ============ -->
+<div class="slide">
+  <div class="card">
+    <h2>✅ <span class="si">අවසාන Checklist</span><span class="ko">완성 체크리스트</span><span class="en">Final Checklist</span></h2>
+    <label class="check"><input type="checkbox"><span><span class="si">Lovable එකට log in වුණා</span><span class="ko">Lovable에 로그인했다</span><span class="en">I logged in to Lovable</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">මූලික පිටුව හැදුවා</span><span class="ko">기본 페이지를 만들었다</span><span class="en">I made the basic page</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">"About Me" පිරෙව්වා</span><span class="ko">"About Me"를 채웠다</span><span class="en">I filled in "About Me"</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">Hobby කාඩ්පත් 3ක් හැදුවා</span><span class="ko">취미 카드 3개를 만들었다</span><span class="en">I made 3 hobby cards</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">පාට වෙනස් කළා</span><span class="ko">색깔을 바꿨다</span><span class="en">I changed the colors</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">"My Dream" ඉවර කළා</span><span class="ko">"My Dream"을 완성했다</span><span class="en">I finished "My Dream"</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">අන්තිම මෙහෙයුමෙන් 1ක් තෝරලා කළා</span><span class="ko">마지막 미션에서 1개를 골라 완성했다</span><span class="en">I chose and finished ONE final mission</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">Publish කරලා URL එක ලැබුණා 🎉</span><span class="ko">발행해서 URL을 받았다 🎉</span><span class="en">I published and got my URL 🎉</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">Padlet එකට මගේ වෙබ් අඩවිය දැම්මා 📌</span><span class="ko">패들릿에 내 웹사이트를 올렸다 📌</span><span class="en">I posted my website on the Padlet 📌</span></span></label>
+    <label class="check"><input type="checkbox"><span><span class="si">යාළුවන්ගේ වෙබ් අඩවිවලට comments දැම්මා 💬</span><span class="ko">친구들의 웹사이트에 코멘트를 남겼다 💬</span><span class="en">I left comments on my friends' websites 💬</span></span></label>
+  </div>
+</div>
+
+<!-- ============ SLIDE 18: CONGRATS ============ -->
+<div class="slide">
+  <div class="card hero">
+    <div class="big-emoji">🎓🎉</div>
+    <h1>
+      <span class="si">සුබ පැතුම්!</span>
+      <span class="ko">축하합니다!</span>
+      <span class="en">Congratulations!</span>
+    </h1>
+    <p>
+      <span class="si">ඔබ දැන් <b>vibe coder</b> කෙනෙක්! අද ඔබ ලෝකෙටම පේන ඔබේම වෙබ් අඩවියක් හැදුවා.
+      ගෙදර ගිහිල්ලත් lovable.dev එකට log in වෙලා දිගටම හදන්න පුළුවන්. 🌟</span>
+      <span class="ko">여러분은 이제 <b>바이브 코더</b>입니다! 오늘 전 세계에 공개된 나만의 웹사이트를 만들었어요.
+      집에서도 lovable.dev에 로그인하면 계속 만들 수 있습니다. 🌟</span>
+      <span class="en">You are now a <b>vibe coder</b>! Today you built your own website that the
+      whole world can see. You can keep building at home — just log in to lovable.dev. 🌟</span>
+    </p>
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<div class="botbar">
+  <button class="nav-btn" id="prevBtn" onclick="go(-1)">◀ <span class="si">කලින්</span><span class="ko">이전</span><span class="en">Back</span></button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn" onclick="go(1)"><span class="si">ඊළඟ</span><span class="ko">다음</span><span class="en">Next</span> ▶</button>
+</div>
+
+<script>
+/* ===== language ===== */
+function setLang(l){
+  document.body.className = l;
+  ['si','ko','en'].forEach(function(x){
+    document.getElementById('btn-'+x).classList.toggle('active', l===x);
+  });
+  try{ localStorage.setItem('lang', l); }catch(e){}
+}
+/* ===== slides ===== */
+var slides = [], cur = 0, helpIndex = 0, lastBeforeHelp = null;
+function show(i, dir){
+  if(i<0 || i>=slides.length) return;
+  slides[cur].classList.remove('active','anim-r','anim-l');
+  var prev = cur; cur = i;
+  var s = slides[cur];
+  s.classList.add('active', (dir!==undefined ? dir : (cur>=prev)) ? 'anim-r' : 'anim-l');
+  s.scrollTop = 0;
+  document.getElementById('cur').textContent = cur+1;
+  document.getElementById('prevBtn').disabled = (cur===0);
+  document.getElementById('nextBtn').disabled = (cur===slides.length-1);
+  document.getElementById('progress').style.width = ((cur+1)/slides.length*100)+'%';
+  var ds = document.getElementById('dots').children;
+  for(var k=0;k<ds.length;k++) ds[k].className = (k===cur)?'on':'';
+  try{ localStorage.setItem('slide', cur); }catch(e){}
+}
+function go(d){ show(cur+d, d>0); }
+function goHelp(){
+  if(cur===helpIndex && lastBeforeHelp!==null){ show(lastBeforeHelp); lastBeforeHelp=null; }
+  else{ lastBeforeHelp = cur; show(helpIndex); }
+}
+document.addEventListener('keydown', function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') { go(1); e.preventDefault(); }
+  if(e.key==='ArrowLeft'||e.key==='PageUp') { go(-1); e.preventDefault(); }
+});
+/* swipe */
+var tx=null;
+document.addEventListener('touchstart', function(e){ tx=e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', function(e){
+  if(tx===null) return;
+  var dx = e.changedTouches[0].clientX - tx; tx=null;
+  if(Math.abs(dx)>60) go(dx<0?1:-1);
+}, {passive:true});
+/* ===== copy ===== */
+function copyPrompt(btn){
+  var pre = btn.parentElement.querySelector('pre');
+  var text = pre.innerText;
+  function ok(){
+    btn.classList.add('done');
+    var l = document.body.className;
+    btn.textContent = l==='si' ? '✔ පිටපත් වුණා' : (l==='ko' ? '✔ 복사됨' : '✔ Copied');
+    setTimeout(function(){ btn.classList.remove('done'); btn.textContent='Copy'; }, 2000);
+  }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); ok(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else fallback();
+}
+/* ===== init ===== */
+(function(){
+  slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  document.getElementById('total').textContent = slides.length;
+  var dots = document.getElementById('dots');
+  slides.forEach(function(s,i){
+    if(s.hasAttribute('data-help')) helpIndex = i;
+    var d = document.createElement('span');
+    d.onclick = function(){ show(i); };
+    dots.appendChild(d);
+  });
+  try{ var l = localStorage.getItem('lang'); if(l==='ko'||l==='si'||l==='en') setLang(l); }catch(e){}
+  var start = 0;
+  try{ var s = parseInt(localStorage.getItem('slide')); if(!isNaN(s)&&s>=0&&s<slides.length) start = s; }catch(e){}
+  slides[start].classList.add('active'); cur = start;
+  show(start, true);
+})();
+</script>
+</body>
+</html>
